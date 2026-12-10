@@ -3,8 +3,8 @@
 All notable changes to `coolms/entity-doctrine` are recorded here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Versioning is described in `CONTRIBUTING.md` -- read it before assuming what a
-major number means here.
+Versioning is described in the [CoolMS contributing guide](https://github.com/coolms/.github/blob/develop/CONTRIBUTING.md)
+-- read it before assuming what a major number means here.
 
 !! Entries dated before 2026-09-01 were **reconstructed** from tags and commit
 history when this file was created. Every entry after that is written in the
@@ -14,6 +14,9 @@ same commit as the change it describes.
 
 ### Changed
 
+- `Event\DeferredFlushSubscriber` is kept (its removal was reverted): it flushes every open manager at the end of a
+  request or command whatever any mode says, and code that persists without flushing relies on that while an
+  application runs without a unit-of-work owner. Its docblock now says so.
 - `Listener\ExtrasSchemaCacheInvalidatorListener` no longer carries
   `#[AsDoctrineListener]`, so it no longer runs on every persist, update and
   remove of an `ExtrasProviderInterface` entity. What it called had no effect a
@@ -31,6 +34,8 @@ same commit as the change it describes.
   resets runtime metadata that is never built from field definitions. Both
   classes keep working and emit a deprecation notice when used; they are
   removed at the next generation boundary.
+
+## 2.0.0-alpha4 - 2026-10-07
 
 ### Added
 

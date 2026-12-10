@@ -11,18 +11,13 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
- * Deferred Flush Subscriber.
+ * Deferred Flush Subscriber: flushes every open entity manager at kernel.response, kernel.terminate and
+ * console.terminate -- ALWAYS, whatever any mode says. Code that persists without flushing relies on it today: its
+ * writes reach the database here, at the end of the request or command.
  *
- * When `coolms.persistence.transaction_mode` is enabled, ObjectManager::save() and delete()
- * skip the immediate flush(). This subscriber ensures all pending UoW changes are flushed
- * at the end of the request/command lifecycle:
- *
- *   - HTTP request -- kernel.response (before sending the response)
- *   - HTTP shutdown -- kernel.terminate (after the response is sent)
- *   - CLI command -- console.terminate
- *
- * Only one flush per lifecycle phase is performed. If the entity manager is already closed
- * (e.g., due to an exception), it is skipped safely.
+ * It stays while an application can run without a unit-of-work owner (coolms/core-bundle, core.transaction.mode off):
+ * there it is the only flush such code gets. With the owners on, the owner's commit flushes first and this finds
+ * nothing left. It goes when the off mode does.
  */
 final readonly class DeferredFlushSubscriber implements EventSubscriberInterface
 {
